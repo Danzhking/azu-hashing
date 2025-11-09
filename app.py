@@ -12,3 +12,22 @@ def string_to_number_ascii(s: str, base: int = 256) -> int:
 
 def hash_division(v: int, table_size: int) -> int:
     return v % table_size
+
+
+def hash_extract_bits(v: int, out_bits: int, positions=None) -> int:
+    if positions:
+        out = 0
+        for i, pos in enumerate(positions):
+            bit = (v >> pos) & 1
+            out |= bit << i
+        return out
+    else:
+        mask = (1 << out_bits) - 1
+        return v & mask
+
+
+def hash_square(v: int, out_bits: int) -> int:
+    v2 = v * v
+    total_bits = v2.bit_length()
+    start = max(0, (total_bits - out_bits) // 2)
+    return (v2 >> start) & ((1 << out_bits) - 1)
