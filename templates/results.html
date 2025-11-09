@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block body %}
 <div class="container mt-4">
-    <h3>Результаты моделирования (метод: <strong>{{ method }}</strong>)</h3>
+    <h3>Результаты операции <strong>{{ operation_name }}</strong> (метод: <strong>{{ method }}</strong>)</h3>
 
     {% if results and results|length > 0 %}
+    <p class="text-muted">Найдено записей: {{ results|length }}</p>
     <table class="table table-bordered table-hover mt-3">
         <thead class="table-light">
             <tr>
@@ -26,7 +27,7 @@
     </table>
     {% else %}
     <div class="alert alert-warning mt-3">
-        Нет результатов для отображения.
+        Ничего не найдено по заданным условиям.
     </div>
     {% endif %}
 

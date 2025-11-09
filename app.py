@@ -50,6 +50,20 @@ def hash_square(v: int, out_bits: int) -> int:
     return (v2 >> start) & ((1 << out_bits) - 1)
 
 
+# === Словарь названий операций ===
+OPERATION_NAMES = {
+    "search_equal": "Поиск по совпадению",
+    "find_max": "Поиск максимума",
+    "find_min": "Поиск минимума",
+    "all_greater": "Поиск всех больших",
+    "all_less": "Поиск всех меньших",
+    "interval": "Поиск по интервалу",
+    "nearest_greater": "Поиск ближайшего большего",
+    "nearest_less": "Поиск ближайшего меньшего",
+    "nearest_abs": "Поиск ближайшего по абсолютной величине",
+}
+
+
 # === Операции над данными ===
 def op_find_max(records, key_func):
     if not records:
@@ -85,7 +99,6 @@ def index():
     return render_template("index.html", memory=memory)
 
 
-@app.route("/run", methods=["POST"])
 @app.route("/run", methods=["POST"])
 def run():
     method = request.form.get("method")
@@ -178,10 +191,13 @@ def run():
             {"key": r.key, "value": r.value, "numeric": num, "hash": calc_hash(num)}
         )
 
+    operation_name = OPERATION_NAMES.get(operation, operation)
+
     return render_template(
         "results.html",
         method=method,
         operation=operation,
+        operation_name=operation_name,
         results=results,
         all_data=table,
     )
