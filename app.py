@@ -99,6 +99,48 @@ def index():
     return render_template("index.html", memory=memory)
 
 
+def get_hash_function(method, table_size=None, out_bits=None, positions=None):
+    """Возвращает функцию для вычисления хеша"""
+
+    def calc_hash(num):
+        if method == "division":
+            return hash_division(num, int(table_size))
+        elif method == "extract":
+            pos_list = [int(p) for p in positions.split(",")] if positions else None
+            return hash_extract_bits(num, int(out_bits), pos_list)
+        elif method == "square":
+            return hash_square(num, int(out_bits))
+        return None
+
+    return calc_hash
+
+
+@app.route("/hash", methods=["POST"])
+def hash_table():
+    """Роут для отображения таблицы хешей"""
+    method = request.form.get("method")
+    out_bits = request.form.get("out_bits")
+    positions = request.form.get("positions")
+    table_size = request.form.get("table_size")
+
+    records = Record.query.all()
+    calc_hash = get_hash_function(method, table_size, out_bits, positions)
+
+    # --- Основная таблица для отображения ---
+    table = []
+    for r in records:
+        num = string_to_number_ascii(r.key)
+        table.append(
+            {"key": r.key, "value": r.value, "numeric": num, "hash": calc_hash(num)}
+        )
+
+    return render_template(
+        "hash_table.html",
+        method=method,
+        table=table,
+    )
+
+
 @app.route("/run", methods=["POST"])
 def run():
     method = request.form.get("method")
@@ -117,23 +159,7 @@ def run():
         return string_to_number_ascii(r.key)
 
     # --- Выбор хеш-функции ---
-    def calc_hash(num):
-        if method == "division":
-            return hash_division(num, int(table_size))
-        elif method == "extract":
-            pos_list = [int(p) for p in positions.split(",")] if positions else None
-            return hash_extract_bits(num, int(out_bits), pos_list)
-        elif method == "square":
-            return hash_square(num, int(out_bits))
-        return None
-
-    # --- Основная таблица для отображения ---
-    table = []
-    for r in records:
-        num = string_to_number_ascii(r.key)
-        table.append(
-            {"key": r.key, "value": r.value, "numeric": num, "hash": calc_hash(num)}
-        )
+    calc_hash = get_hash_function(method, table_size, out_bits, positions)
 
     # --- Логика выполнения операции ---
     result_records = []
@@ -199,7 +225,6 @@ def run():
         operation=operation,
         operation_name=operation_name,
         results=results,
-        all_data=table,
     )
 
 

@@ -2,152 +2,281 @@
 {% block body %}
 <div class="row">
     <div class="col-md-6">
-        <h4>Записи в памяти</h4>
-        <form method="post">
-            <div class="mb-2">
-                <label class="form-label">Ключ (строка)</label>
-                <input class="form-control" name="key" required />
-            </div>
-            <div class="mb-2">
-                <label class="form-label">Значение</label>
-                <input class="form-control" name="value" />
-            </div>
-            <button class="btn btn-primary" name="action" value="add">Добавить запись</button>
-            <button class="btn btn-danger" name="action" value="clear">Очистить память</button>
-        </form>
+        <div class="card-modern">
+            <h4><i class="bi bi-database"></i> Записи в памяти</h4>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-key"></i> Ключ (строка)</label>
+                    <input class="form-control" name="key" required placeholder="Введите ключ..." />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-tag"></i> Значение</label>
+                    <input class="form-control" name="value" placeholder="Введите значение..." />
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" name="action" value="add">
+                        <i class="bi bi-plus-circle"></i> Добавить запись
+                    </button>
+                    <button class="btn btn-danger" name="action" value="clear">
+                        <i class="bi bi-trash"></i> Очистить память
+                    </button>
+                </div>
+            </form>
 
-        <hr />
-        <h5>Текущие записи ({{ memory|length }})</h5>
-        <ul class="list-group">
-            {% for r in memory %}
-            <li class="list-group-item">
-                <strong>{{ r.key }}</strong> — {{ r.value }}
-                <span class="text-muted">(#{{ r.id }})</span>
-            </li>
-            {% else %}
-            <li class="list-group-item text-muted">Память пуста</li>
-            {% endfor %}
-        </ul>
+            <hr />
+            <h5 class="fw-semibold">
+                <i class="bi bi-list-ul"></i> Текущие записи
+                <span class="badge-modern">{{ memory|length }}</span>
+            </h5>
+            <ul class="list-group list-group-flush">
+                {% for r in memory %}
+                <li class="list-group-item">
+                    <strong class="text-primary">{{ r.key }}</strong> — {{ r.value }}
+                    <span class="text-muted float-end">(#{{ r.id }})</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted text-center py-4">
+                    <i class="bi bi-inbox" style="font-size: 2rem;"></i><br>
+                    Память пуста
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
     </div>
 
     <div class="col-md-6">
-        <h4>Параметры хеширования и операции</h4>
-        <form action="{{ url_for('run') }}" method="post">
+        <div class="card-modern">
+            <h4><i class="bi bi-sliders"></i> Параметры хеширования и операции</h4>
+            <form action="{{ url_for('run') }}" method="post">
 
-            <!-- ====== ВЫБОР МЕТОДА ====== -->
-            <div class="mb-2">
-                <label class="form-label">Метод</label>
-                <select class="form-select" name="method" id="methodSelect" required>
-                    <option value="division">Деление</option>
-                    <option value="extract">Извлечение битов</option>
-                    <option value="square">Квадрат</option>
-                </select>
-            </div>
-
-            <!-- Параметры для разных методов -->
-            <div id="param-division" class="method-params">
-                <div class="mb-2">
-                    <label class="form-label">Размер таблицы</label>
-                    <input class="form-control" name="table_size" value="101" />
+                <!-- ====== ВЫБОР МЕТОДА ====== -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-gear"></i> Метод</label>
+                    <select class="form-select" name="method" id="methodSelect" required>
+                        <option value="division">🔢 Деление</option>
+                        <option value="extract">🔍 Извлечение битов</option>
+                        <option value="square">⬜ Квадрат</option>
+                    </select>
                 </div>
-            </div>
 
-            <div id="param-extract" class="method-params" style="display:none;">
-                <div class="mb-2">
-                    <label class="form-label">Количество бит (out_bits)</label>
-                    <input class="form-control" name="out_bits" value="16" />
+                <!-- Параметры для разных методов -->
+                <div id="param-division" class="method-params">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-table"></i> Размер таблицы</label>
+                        <input class="form-control" name="table_size" value="101" type="number" />
+                    </div>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label">Позиции битов (через запятую)</label>
-                    <input class="form-control" name="positions" placeholder="например: 0,1,2,5,8" />
+
+                <div id="param-extract" class="method-params" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-123"></i> Количество бит
+                            (out_bits)</label>
+                        <input class="form-control" name="out_bits" value="16" type="number" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-list-ol"></i> Позиции битов (через
+                            запятую)</label>
+                        <input class="form-control" name="positions" placeholder="например: 0,1,2,5,8" />
+                    </div>
                 </div>
-            </div>
 
-            <div id="param-square" class="method-params" style="display:none;">
-                <div class="mb-2">
-                    <label class="form-label">Количество бит (out_bits)</label>
-                    <input class="form-control" name="out_bits" value="16" />
+                <div id="param-square" class="method-params" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-123"></i> Количество бит
+                            (out_bits)</label>
+                        <input class="form-control" name="out_bits" value="16" type="number" />
+                    </div>
                 </div>
-            </div>
 
-            <hr />
-
-            <!-- ====== ВЫБОР ОПЕРАЦИИ ====== -->
-            <div class="mb-2">
-                <label class="form-label">Операция</label>
-                <select class="form-select" name="operation" id="operationSelect">
-                    <option value="search_equal">Поиск по совпадению</option>
-                    <option value="find_max">Поиск максимума</option>
-                    <option value="find_min">Поиск минимума</option>
-                    <option value="all_greater">Поиск всех больших</option>
-                    <option value="all_less">Поиск всех меньших</option>
-                    <option value="interval">Поиск по интервалу</option>
-                    <option value="nearest_greater">Поиск ближайшего большего</option>
-                    <option value="nearest_less">Поиск ближайшего меньшего</option>
-                    <option value="nearest_abs">Поиск ближайшего по абсолютной величине</option>
-                </select>
-            </div>
-
-            <!-- ====== ПАРАМЕТРЫ ДЛЯ ЗАПРОСА ====== -->
-            <div id="query-default" class="query-params">
-                <div class="mb-2">
-                    <label class="form-label">Ключ для запроса</label>
-                    <input class="form-control" name="query_key" />
+                <div class="mt-4 mb-4 text-center">
+                    <button type="submit" formaction="{{ url_for('hash_table') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-hash"></i> Хешировать
+                    </button>
                 </div>
-            </div>
 
-            <div id="query-interval" class="query-params" style="display:none;">
-                <div class="mb-2">
-                    <label class="form-label">Нижняя граница (low)</label>
-                    <input class="form-control" name="low" />
-                </div>
-                <div class="mb-2">
-                    <label class="form-label">Верхняя граница (high)</label>
-                    <input class="form-control" name="high" />
-                </div>
-            </div>
+                <hr />
 
-            <button class="btn btn-success mt-2">Выполнить</button>
-        </form>
+                <!-- ====== ВЫБОР ОПЕРАЦИИ ====== -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold"><i class="bi bi-search"></i> Операция</label>
+                    <select class="form-select" name="operation" id="operationSelect">
+                        <option value="search_equal">🔍 Поиск по совпадению</option>
+                        <option value="find_max">⬆️ Поиск максимума</option>
+                        <option value="find_min">⬇️ Поиск минимума</option>
+                        <option value="all_greater">📈 Поиск всех больших</option>
+                        <option value="all_less">📉 Поиск всех меньших</option>
+                        <option value="interval">📊 Поиск по интервалу</option>
+                        <option value="nearest_greater">🔝 Поиск ближайшего большего</option>
+                        <option value="nearest_less">🔻 Поиск ближайшего меньшего</option>
+                        <option value="nearest_abs">🎯 Поиск ближайшего по абсолютной величине</option>
+                    </select>
+                </div>
+
+                <!-- ====== ПАРАМЕТРЫ ДЛЯ ЗАПРОСА ====== -->
+                <div id="query-default" class="query-params">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-key-fill"></i> Ключ для запроса</label>
+                        <input class="form-control" name="query_key" placeholder="Введите ключ для поиска..." />
+                    </div>
+                </div>
+
+                <div id="query-interval" class="query-params" style="display:none;">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-arrow-down"></i> Нижняя граница
+                            (low)</label>
+                        <input class="form-control" name="low" placeholder="Введите нижнюю границу..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="bi bi-arrow-up"></i> Верхняя граница
+                            (high)</label>
+                        <input class="form-control" name="high" placeholder="Введите верхнюю границу..." />
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button type="submit" formaction="{{ url_for('run') }}" class="btn btn-success btn-lg">
+                        <i class="bi bi-play-circle"></i> Выполнить поиск
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 
-<!-- ====== JAVASCRIPT ====== -->
-<script>
-    // === Переключение параметров метода ===
-    const methodSelect = document.getElementById("methodSelect");
-    const methodSections = document.querySelectorAll(".method-params");
+    <!-- ====== JAVASCRIPT ====== -->
+    <script>
+        // === Переключение параметров метода ===
+        const methodSelect = document.getElementById("methodSelect");
+        const methodSections = document.querySelectorAll(".method-params");
 
-    function updateMethodVisibility() {
-        const method = methodSelect.value;
-        methodSections.forEach(sec => sec.style.display = "none");
-        const active = document.getElementById("param-" + method);
-        if (active) active.style.display = "block";
-    }
+        function updateMethodVisibility() {
+            const method = methodSelect.value;
+            const active = document.getElementById("param-" + method);
 
-    methodSelect.addEventListener("change", updateMethodVisibility);
+            // Скрываем все секции, кроме активной
+            methodSections.forEach(sec => {
+                if (sec !== active && sec.style.display !== "none") {
+                    sec.style.opacity = "0";
+                    sec.style.transform = "translateY(-10px)";
+                }
+            });
 
-    // === Переключение параметров операции ===
-    const operationSelect = document.getElementById("operationSelect");
-    const querySections = document.querySelectorAll(".query-params");
+            // После завершения анимации скрытия, скрываем неактивные и показываем активную
+            setTimeout(() => {
+                methodSections.forEach(sec => {
+                    if (sec !== active) {
+                        sec.style.display = "none";
+                    }
+                });
 
-    function updateOperationVisibility() {
-        const op = operationSelect.value;
-        querySections.forEach(sec => sec.style.display = "none");
-        // Показываем границы только для "interval"
-        if (op === "interval") {
-            document.getElementById("query-interval").style.display = "block";
-        } else {
-            document.getElementById("query-default").style.display = "block";
+                if (active) {
+                    // Если элемент уже видим, не нужно его скрывать и показывать заново
+                    if (active.style.display === "none" || active.style.display === "") {
+                        active.style.display = "block";
+                        active.style.opacity = "0";
+                        active.style.transform = "translateY(-10px)";
+                    }
+
+                    // Используем requestAnimationFrame для правильной анимации
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            active.style.opacity = "1";
+                            active.style.transform = "translateY(0)";
+                        }, 10);
+                    });
+                }
+            }, 300);
         }
-    }
 
-    operationSelect.addEventListener("change", updateOperationVisibility);
+        methodSelect.addEventListener("change", updateMethodVisibility);
 
-    // === Инициализация при загрузке страницы ===
-    window.addEventListener("DOMContentLoaded", () => {
-        updateMethodVisibility();
-        updateOperationVisibility();
-    });
-</script>
-{% endblock %}
+        // === Переключение параметров операции ===
+        const operationSelect = document.getElementById("operationSelect");
+        const querySections = document.querySelectorAll(".query-params");
+
+        function updateOperationVisibility() {
+            const op = operationSelect.value;
+            // Показываем границы только для "interval"
+            const targetId = op === "interval" ? "query-interval" : "query-default";
+            const target = document.getElementById(targetId);
+
+            // Скрываем все секции, кроме целевой
+            querySections.forEach(sec => {
+                if (sec !== target && sec.style.display !== "none") {
+                    sec.style.opacity = "0";
+                    sec.style.transform = "translateY(-10px)";
+                }
+            });
+
+            // После завершения анимации скрытия, скрываем неактивные и показываем целевую
+            setTimeout(() => {
+                querySections.forEach(sec => {
+                    if (sec !== target) {
+                        sec.style.display = "none";
+                    }
+                });
+
+                if (target) {
+                    // Если элемент уже видим, не нужно его скрывать и показывать заново
+                    if (target.style.display === "none" || target.style.display === "") {
+                        target.style.display = "block";
+                        target.style.opacity = "0";
+                        target.style.transform = "translateY(-10px)";
+                    }
+
+                    // Используем requestAnimationFrame для правильной анимации
+                    requestAnimationFrame(() => {
+                        setTimeout(() => {
+                            target.style.opacity = "1";
+                            target.style.transform = "translateY(0)";
+                        }, 10);
+                    });
+                }
+            }, 300);
+        }
+
+        operationSelect.addEventListener("change", updateOperationVisibility);
+
+        // === Инициализация при загрузке страницы ===
+        window.addEventListener("DOMContentLoaded", () => {
+            // Устанавливаем начальное состояние для всех элементов
+            methodSections.forEach(sec => {
+                if (sec.style.display !== "none") {
+                    sec.style.opacity = "1";
+                    sec.style.transform = "translateY(0)";
+                }
+            });
+            querySections.forEach(sec => {
+                if (sec.style.display !== "none") {
+                    sec.style.opacity = "1";
+                    sec.style.transform = "translateY(0)";
+                }
+            });
+
+            // Применяем правильную видимость без анимации при инициализации
+            const method = methodSelect.value;
+            const activeMethod = document.getElementById("param-" + method);
+            methodSections.forEach(sec => {
+                if (sec === activeMethod) {
+                    sec.style.display = "block";
+                    sec.style.opacity = "1";
+                    sec.style.transform = "translateY(0)";
+                } else {
+                    sec.style.display = "none";
+                }
+            });
+
+            const op = operationSelect.value;
+            const targetId = op === "interval" ? "query-interval" : "query-default";
+            const targetQuery = document.getElementById(targetId);
+            querySections.forEach(sec => {
+                if (sec === targetQuery) {
+                    sec.style.display = "block";
+                    sec.style.opacity = "1";
+                    sec.style.transform = "translateY(0)";
+                } else {
+                    sec.style.display = "none";
+                }
+            });
+        });
+    </script>
+    {% endblock %}

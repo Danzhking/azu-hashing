@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card-modern">
+    <h3 class="mb-4">
+        <i class="bi bi-table"></i> Таблица хешей 
+        <span class="badge-modern">{{ method }}</span>
+    </h3>
+
+    {% if table and table|length > 0 %}
+    <div class="mb-3">
+        <span class="badge-modern">
+            <i class="bi bi-list-check"></i> Всего записей: {{ table|length }}
+        </span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-key"></i> Ключ</th>
+                    <th><i class="bi bi-tag"></i> Значение</th>
+                    <th><i class="bi bi-123"></i> Числовое представление</th>
+                    <th><i class="bi bi-hash"></i> Хеш-адрес</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in table %}
+                <tr>
+                    <td><strong class="text-primary">{{ r.key }}</strong></td>
+                    <td>{{ r.value }}</td>
+                    <td><code>{{ r.numeric }}</code></td>
+                    <td><span class="badge bg-primary">{{ r.hash }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-warning text-center">
+        <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i><br>
+        Нет записей для хеширования. Добавьте записи на главной странице.
+    </div>
+    {% endif %}
+
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+{% endblock %}
+

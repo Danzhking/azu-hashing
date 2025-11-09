@@ -1,36 +1,51 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="container mt-4">
-    <h3>Результаты операции <strong>{{ operation_name }}</strong> (метод: <strong>{{ method }}</strong>)</h3>
+<div class="card-modern">
+    <h3 class="mb-4">
+        <i class="bi bi-search"></i> Результаты операции
+        <span class="badge-modern">{{ operation_name }}</span>
+        <span class="badge-modern">{{ method }}</span>
+    </h3>
 
     {% if results and results|length > 0 %}
-    <p class="text-muted">Найдено записей: {{ results|length }}</p>
-    <table class="table table-bordered table-hover mt-3">
-        <thead class="table-light">
-            <tr>
-                <th>Ключ</th>
-                <th>Значение</th>
-                <th>Числовое представление</th>
-                <th>Хеш-адрес</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for r in results %}
-            <tr>
-                <td>{{ r.key }}</td>
-                <td>{{ r.value }}</td>
-                <td>{{ r.numeric }}</td>
-                <td>{{ r.hash }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="mb-3">
+        <span class="badge-modern">
+            <i class="bi bi-check-circle"></i> Найдено записей: {{ results|length }}
+        </span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-key"></i> Ключ</th>
+                    <th><i class="bi bi-tag"></i> Значение</th>
+                    <th><i class="bi bi-123"></i> Числовое представление</th>
+                    <th><i class="bi bi-hash"></i> Хеш-адрес</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td><strong class="text-success">{{ r.key }}</strong></td>
+                    <td>{{ r.value }}</td>
+                    <td><code>{{ r.numeric }}</code></td>
+                    <td><span class="badge bg-success">{{ r.hash }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
-    <div class="alert alert-warning mt-3">
+    <div class="alert alert-warning text-center">
+        <i class="bi bi-search" style="font-size: 2rem;"></i><br>
         Ничего не найдено по заданным условиям.
     </div>
     {% endif %}
 
-    <a href="{{ url_for('index') }}" class="btn btn-secondary mt-3">⬅ Назад</a>
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
 </div>
 {% endblock %}
