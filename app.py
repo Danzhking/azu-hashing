@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from flask import Flask, render_template, request, redirect, url_for
 from dataclasses import dataclass, asdict
 from typing import List, Tuple, Dict, Any
@@ -74,7 +75,7 @@ def hash_square(v: int, out_bits: int) -> int:
 
 
 # -------------------------
-# 3) Базовые операции 
+# 3) Базовые операции
 #   Для моделирования операций используем числовой образ ключа v (или хеш-адрес)
 # -------------------------
 def op_search_equal(records: List[Record], key_v: int, method_func) -> List[Record]:
