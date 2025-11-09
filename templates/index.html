@@ -33,6 +33,8 @@
     <div class="col-md-6">
         <h4>Параметры хеширования и операции</h4>
         <form action="{{ url_for('run') }}" method="post">
+
+            <!-- ====== ВЫБОР МЕТОДА ====== -->
             <div class="mb-2">
                 <label class="form-label">Метод</label>
                 <select class="form-select" name="method" id="methodSelect" required>
@@ -70,24 +72,10 @@
 
             <hr />
 
-            <div class="mb-2">
-                <label class="form-label">Ключ для запроса</label>
-                <input class="form-control" name="query_key" />
-            </div>
-
-            <div class="mb-2">
-                <label class="form-label">Нижняя граница (для интервала)</label>
-                <input class="form-control" name="low" />
-            </div>
-
-            <div class="mb-2">
-                <label class="form-label">Верхняя граница (для интервала)</label>
-                <input class="form-control" name="high" />
-            </div>
-
+            <!-- ====== ВЫБОР ОПЕРАЦИИ ====== -->
             <div class="mb-2">
                 <label class="form-label">Операция</label>
-                <select class="form-select" name="operation">
+                <select class="form-select" name="operation" id="operationSelect">
                     <option value="search_equal">Поиск по совпадению</option>
                     <option value="find_max">Поиск максимума</option>
                     <option value="find_min">Поиск минимума</option>
@@ -100,23 +88,66 @@
                 </select>
             </div>
 
-            <button class="btn btn-success">Выполнить</button>
+            <!-- ====== ПАРАМЕТРЫ ДЛЯ ЗАПРОСА ====== -->
+            <div id="query-default" class="query-params">
+                <div class="mb-2">
+                    <label class="form-label">Ключ для запроса</label>
+                    <input class="form-control" name="query_key" />
+                </div>
+            </div>
+
+            <div id="query-interval" class="query-params" style="display:none;">
+                <div class="mb-2">
+                    <label class="form-label">Нижняя граница (low)</label>
+                    <input class="form-control" name="low" />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Верхняя граница (high)</label>
+                    <input class="form-control" name="high" />
+                </div>
+            </div>
+
+            <button class="btn btn-success mt-2">Выполнить</button>
         </form>
     </div>
 </div>
 
+<!-- ====== JAVASCRIPT ====== -->
 <script>
+    // === Переключение параметров метода ===
     const methodSelect = document.getElementById("methodSelect");
-    const sections = document.querySelectorAll(".method-params");
+    const methodSections = document.querySelectorAll(".method-params");
 
-    function updateParamsVisibility() {
+    function updateMethodVisibility() {
         const method = methodSelect.value;
-        sections.forEach(sec => sec.style.display = "none");
+        methodSections.forEach(sec => sec.style.display = "none");
         const active = document.getElementById("param-" + method);
         if (active) active.style.display = "block";
     }
 
-    methodSelect.addEventListener("change", updateParamsVisibility);
-    window.addEventListener("DOMContentLoaded", updateParamsVisibility);
+    methodSelect.addEventListener("change", updateMethodVisibility);
+
+    // === Переключение параметров операции ===
+    const operationSelect = document.getElementById("operationSelect");
+    const querySections = document.querySelectorAll(".query-params");
+
+    function updateOperationVisibility() {
+        const op = operationSelect.value;
+        querySections.forEach(sec => sec.style.display = "none");
+        // Показываем границы только для "interval"
+        if (op === "interval") {
+            document.getElementById("query-interval").style.display = "block";
+        } else {
+            document.getElementById("query-default").style.display = "block";
+        }
+    }
+
+    operationSelect.addEventListener("change", updateOperationVisibility);
+
+    // === Инициализация при загрузке страницы ===
+    window.addEventListener("DOMContentLoaded", () => {
+        updateMethodVisibility();
+        updateOperationVisibility();
+    });
 </script>
 {% endblock %}
