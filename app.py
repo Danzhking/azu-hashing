@@ -86,6 +86,7 @@ def index():
 
 
 @app.route("/run", methods=["POST"])
+@app.route("/run", methods=["POST"])
 def run():
     method = request.form.get("method")
     operation = request.form.get("operation")
@@ -98,28 +99,92 @@ def run():
 
     records = Record.query.all()
 
+    # Преобразование строки в число (универсально)
     def key_func(r):
         return string_to_number_ascii(r.key)
 
-    # Пример — просто отображаем рассчитанные хеши
-    results = []
-    for r in records:
-        num = string_to_number_ascii(r.key)
+    # --- Выбор хеш-функции ---
+    def calc_hash(num):
         if method == "division":
-            hash_val = hash_division(num, int(table_size))
+            return hash_division(num, int(table_size))
         elif method == "extract":
             pos_list = [int(p) for p in positions.split(",")] if positions else None
-            hash_val = hash_extract_bits(num, int(out_bits), pos_list)
+            return hash_extract_bits(num, int(out_bits), pos_list)
         elif method == "square":
-            hash_val = hash_square(num, int(out_bits))
-        else:
-            hash_val = None
+            return hash_square(num, int(out_bits))
+        return None
 
-        results.append(
-            {"key": r.key, "value": r.value, "numeric": num, "hash": hash_val}
+    # --- Основная таблица для отображения ---
+    table = []
+    for r in records:
+        num = string_to_number_ascii(r.key)
+        table.append(
+            {"key": r.key, "value": r.value, "numeric": num, "hash": calc_hash(num)}
         )
 
-    return render_template("results.html", method=method, results=results)
+    # --- Логика выполнения операции ---
+    result_records = []
+
+    if operation == "search_equal":
+        result_records = [r for r in records if r.key == query_key]
+
+    elif operation == "find_max":
+        if records:
+            max_num = max(key_func(r) for r in records)
+            result_records = [r for r in records if key_func(r) == max_num]
+
+    elif operation == "find_min":
+        if records:
+            min_num = min(key_func(r) for r in records)
+            result_records = [r for r in records if key_func(r) == min_num]
+
+    elif operation == "all_greater":
+        q_val = string_to_number_ascii(query_key)
+        result_records = [r for r in records if key_func(r) > q_val]
+
+    elif operation == "all_less":
+        q_val = string_to_number_ascii(query_key)
+        result_records = [r for r in records if key_func(r) < q_val]
+
+    elif operation == "interval":
+        if low and high:
+            low_v = string_to_number_ascii(low)
+            high_v = string_to_number_ascii(high)
+            result_records = [r for r in records if low_v <= key_func(r) <= high_v]
+
+    elif operation == "nearest_greater":
+        q_val = string_to_number_ascii(query_key)
+        greater = [r for r in records if key_func(r) > q_val]
+        if greater:
+            result_records = [min(greater, key=lambda r: key_func(r) - q_val)]
+
+    elif operation == "nearest_less":
+        q_val = string_to_number_ascii(query_key)
+        lesser = [r for r in records if key_func(r) < q_val]
+        if lesser:
+            result_records = [max(lesser, key=lambda r: q_val - key_func(r))]
+
+    elif operation == "nearest_abs":
+        q_val = string_to_number_ascii(query_key)
+        result_records = (
+            [min(records, key=lambda r: abs(key_func(r) - q_val))] if records else []
+        )
+
+    # --- Готовим данные для шаблона ---
+    results = []
+    for r in result_records:
+        num = string_to_number_ascii(r.key)
+        results.append(
+            {"key": r.key, "value": r.value, "numeric": num, "hash": calc_hash(num)}
+        )
+
+    return render_template(
+        "results.html",
+        method=method,
+        operation=operation,
+        results=results,
+        all_data=table,
+    )
 
 
 # === Создание базы при первом запуске ===
