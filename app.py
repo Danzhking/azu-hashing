@@ -2,14 +2,14 @@ from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from dataclasses import dataclass
 
-# === Инициализация Flask и базы ===
+# Инициализация Flask и базы данных
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 
-# === Модель данных ===
+# Модель данных
 class Record(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     key = db.Column(db.String(100), nullable=False)
@@ -19,7 +19,7 @@ class Record(db.Model):
         return f"<Record {self.key}={self.value}>"
 
 
-# === Функции преобразования и хеширования ===
+# Функции преобразования и хеширования
 def string_to_number_ascii(s: str, base: int = 256) -> int:
     v = 0
     for ch in s:
@@ -50,7 +50,6 @@ def hash_square(v: int, out_bits: int) -> int:
     return (v2 >> start) & ((1 << out_bits) - 1)
 
 
-# === Словарь названий операций ===
 OPERATION_NAMES = {
     "search_equal": "Поиск по совпадению",
     "find_max": "Поиск максимума",
@@ -64,7 +63,7 @@ OPERATION_NAMES = {
 }
 
 
-# === Операции над данными ===
+# Операции над данными
 def op_find_max(records, key_func):
     if not records:
         return []
@@ -79,7 +78,7 @@ def op_find_min(records, key_func):
     return [r for r in records if key_func(r) == min_val]
 
 
-# === Роуты ===
+# Роуты
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
@@ -154,14 +153,14 @@ def run():
 
     records = Record.query.all()
 
-    # Преобразование строки в число (универсально)
+    # Преобразование строки в число
     def key_func(r):
         return string_to_number_ascii(r.key)
 
-    # --- Выбор хеш-функции ---
+    #  Выбор хеш-функции
     calc_hash = get_hash_function(method, table_size, out_bits, positions)
 
-    # --- Логика выполнения операции ---
+    # Логика выполнения операции
     result_records = []
 
     if operation == "search_equal":
@@ -209,7 +208,7 @@ def run():
             [min(records, key=lambda r: abs(key_func(r) - q_val))] if records else []
         )
 
-    # --- Готовим данные для шаблона ---
+    # Подготовка данных для шаблона
     results = []
     for r in result_records:
         num = string_to_number_ascii(r.key)
@@ -228,7 +227,7 @@ def run():
     )
 
 
-# === Создание базы при первом запуске ===
+# Регистрация базы данных при первом запуске
 with app.app_context():
     db.create_all()
 
