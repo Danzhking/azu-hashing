@@ -31,3 +31,27 @@ def hash_square(v: int, out_bits: int) -> int:
     total_bits = v2.bit_length()
     start = max(0, (total_bits - out_bits) // 2)
     return (v2 >> start) & ((1 << out_bits) - 1)
+
+
+from dataclasses import dataclass
+from typing import List
+
+
+@dataclass
+class Record:
+    key: str
+    value: str
+
+
+def op_find_max(records: List[Record], key_func):
+    if not records:
+        return []
+    max_val = max(key_func(r) for r in records)
+    return [r for r in records if key_func(r) == max_val]
+
+
+def op_find_min(records: List[Record], key_func):
+    if not records:
+        return []
+    min_val = min(key_func(r) for r in records)
+    return [r for r in records if key_func(r) == min_val]
